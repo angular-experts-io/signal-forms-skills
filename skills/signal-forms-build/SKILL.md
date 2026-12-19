@@ -45,7 +45,9 @@ These compile and look right. Check each one that applies.
 | `type="number"` with `number` in the model | Clearing it writes `null` | Type it as `number \| null` |
 | `Date` with `type="date"` | Read and shown in UTC, so the day can shift | Keep calendar days as `YYYY-MM-DD` strings |
 | `{ kind, field: … }` in an error | `field` is ignored, the error lands on the parent | `fieldTree: …` |
-| Returning `[]`, `null` or nothing from the action | Counts as success | Return an error for **every** failure, also without a message from the server |
+| Returning `[]`, `null` or nothing from the action | Counts as success, the user sees nothing | Show a message for **every** failure, also without a text from the server |
+| Returning an error when the server is down | The form stays invalid until a value changes: "try again" does nothing | Return errors only for wrong data. Otherwise set a message and return nothing |
+| `maxLength()` | Sets the `maxlength` attribute: the browser stops the typing, nobody sees the message | Use `validate()` if people should see that the text is too long, for example after pasting |
 | An error thrown in the action | Never reaches the form | Catch it and return an error |
 | `form().reset()` | Clears touched and dirty, keeps the values | `form().reset(savedValue)` |
 | `model.update(…)` to add or remove a row | The form does not become dirty | `form.rows().markAsDirty()` |

@@ -58,8 +58,10 @@ twice, go back to the last commit and take a smaller one.
 | `updateOn: 'blur'` | `debounce(path, 'blur')` |
 | async validator | `validateHttp()` or `validateAsync()`, plus `ignoreValidators: 'none'` |
 | `setErrors()` after a request | return `{ kind, message, fieldTree }` from the `action` |
+| error message after a failed request | a message in a signal, return nothing: a returned error blocks the next try |
+| `Validators.maxLength()` | `maxLength()` also sets the `maxlength` attribute, so typing stops. To keep the old behaviour: `validate()` |
 | `valueChanges` that sets another field | a handler, or `computed()` if nobody edits that field |
-| `valueChanges` that saves something | `effect()` on the model |
+| `valueChanges` that saves something | `effect()` on the model. Skip its first run, otherwise opening the page already saves |
 | `patchValue()`, `reset()` | `model.update()`, `form().reset(value)` |
 
 With the bridges:

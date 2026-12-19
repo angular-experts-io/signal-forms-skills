@@ -36,19 +36,23 @@ export class SpeakerForm {
   // 4. The copy that the user edits.
   private readonly model = linkedSignal(() => this.saved());
 
+  protected readonly message = signal(''); // shown when saving has failed
+
   // 5. The form. One action for both.
   readonly speakerForm = form(this.model, speakerSchema, {
     submission: {
       action: async () => {
+        this.message.set('');
         const speaker = toNewSpeaker(this.speakerForm().value());
         const id = this.speakerId();
         try {
           await firstValueFrom(id ? this.api.update(id, speaker) : this.api.create(speaker));
         } catch {
-          return { kind: 'server', message: 'We could not save this speaker. Please try again.' };
+          // A message, not a form error: an error would block the next try.
+          this.message.set('We could not save this speaker. Please try again.');
+          return;
         }
         await this.router.navigateByUrl('/');
-        return null;
       },
     },
   });
@@ -91,8 +95,8 @@ Load a version with the record, keep it outside of the form model, send it back 
 ```ts
 } catch (e) {
   if (e instanceof HttpErrorResponse && e.status === 409)
-    return { kind: 'conflict', message: 'Somebody else changed this order. Copy your changes, then reload.' };
-  return { kind: 'server', message: 'We could not save this order. Please try again.' };
+    this.message.set('Somebody else changed this order. Copy your changes, then reload.');
+  else this.message.set('We could not save this order. Please try again.');
 }
 ```
 
@@ -167,11 +171,14 @@ f = form(this.model, conferenceSchema, {
   submission: {
     ignoreValidators: 'none',
     action: async (f) => {
+      this.message.set('');
       try {
         await firstValueFrom(this.http.post('/api/conferences', toConference(f().value())));
-        return null;
+        return;
       } catch (e) {
-        return toFormErrors(f, e); // never an empty list
+        const errors = toFieldErrors(f, e); // [{ kind: 'server', message, fieldTree: f.location }]
+        if (!errors.length) this.message.set('We could not save this conference. Please try again.');
+        return errors;
       }
     },
     onInvalid: (f) => {
@@ -185,6 +192,12 @@ f = form(this.model, conferenceSchema, {
 ```html
 <form [formRoot]="f">…</form>
 ```
+
+Two kinds of failure, two answers:
+
+- **The data is wrong** (422, name taken): return an error with `fieldTree`. The form is invalid until the user changes that field.
+- **The server is the problem** (500, offline, 409): set a message and return nothing. A returned error would keep the form invalid, and "try again"
+  would do nothing.
 
 An error with `fieldTree: f.location` shows up in `f.location().errors()` and disappears when that value
 changes. An error without `fieldTree` lands on the submitted form. A server error for a hidden field must

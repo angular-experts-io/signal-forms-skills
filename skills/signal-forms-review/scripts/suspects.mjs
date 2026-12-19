@@ -52,8 +52,8 @@ const perMatch = [
   ],
   [
     /(?:\?\?|\|\|)\s*\[\]/g,
-    'An empty list of errors from the action counts as success',
-    'Fail the save with status 500 and an empty body. Is there a message?',
+    'An empty list of errors from the action: the user may see nothing at all',
+    'Fail the save with status 500 and an empty body. Is there a message? Does saving again send a request?',
   ],
   [
     /\{\s*\.\.\.[^{}]*\b(?:id|key)\s*:/g,

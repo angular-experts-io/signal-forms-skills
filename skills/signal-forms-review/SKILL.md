@@ -39,7 +39,8 @@ nothing crashes, the user simply loses data or gets no answer.
 **What happens when the server fails?**
 - The load fails: is there a message?
 - The check fails: does `onError` return `null`? Then every value passes and nobody is told.
-- Saving fails without a list of errors (500, offline): an empty list or `null` means **success**.
+- Saving fails without a list of errors (500, offline): is there a message? Press save **again** without a change: is there a second request?
+  A returned error keeps the form invalid until a value changes.
 - The server names a field: does the error show up there? Is that field visible?
 
 **Do errors reach the user?**
