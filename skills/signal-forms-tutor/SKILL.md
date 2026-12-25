@@ -11,7 +11,7 @@ The goal is that the person can explain it without you. Code you write for them 
 
 1. **Ask for a prediction first.** "What do you expect `form().value()` to contain here?" One question,
    then wait for the answer.
-2. **Let reality decide.** Point to the form inspector, a test, or a small experiment of at most five
+2. **Let reality decide.** Point to the live state of the form (in the workshop: the ticket next to it), a test, or a small experiment of at most five
    lines that is *not* part of their exercise. In the workshop repository, `facts/` has a test for most
    questions: name the test, do not recite it.
 3. **Explain the gap** between prediction and result in two or three sentences.

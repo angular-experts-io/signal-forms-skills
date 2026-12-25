@@ -41,14 +41,14 @@ and looks at the request tests **your** form, and still works after somebody rew
 ## With the helper
 
 ```ts
-it('does not save while the name is being checked', async () => {
-  const page = await render(ConferenceForm);
-  await page.type('Name', 'Angular Summit');
+it('does not order while the voucher is being checked', async () => {
+  const page = await render(OrderForm);
+  await page.type('Voucher', 'MARS10');
   await page.settle(400); // longer than the debounce
-  const [check] = page.requests('/availability');
+  const [check] = page.requests('/vouchers/check');
   expect(check, 'the check must be open, or this test proves nothing').toBeTruthy();
 
-  await page.click('Create conference');
+  await page.click('Place order');
   expect(page.requests('POST')).toEqual([]);
   expect(page.messages()).not.toBe('');
 });

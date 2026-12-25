@@ -19,18 +19,18 @@ Use a pattern when the form needs it, not before.
 ## Create and edit with one form
 
 ```ts
-export class SpeakerForm {
-  // 1. Which one? Empty means: a new speaker. The router fills it in (withComponentInputBinding()).
-  readonly speakerId = input<string>();
+export class PassengerForm {
+  // 1. Which one? Empty means: a new passenger. The router fills it in (withComponentInputBinding()).
+  readonly passengerId = input<string>();
 
   // 2. Load it. No id, no request.
-  protected readonly speaker = httpResource<Speaker>(() =>
-    this.speakerId() ? `/api/speakers/${this.speakerId()}` : undefined,
+  protected readonly passenger = httpResource<Passenger>(() =>
+    this.passengerId() ? `/api/passengers/${this.passengerId()}` : undefined,
   );
 
   // 3. What is saved right now, in the shape of the form.
   private readonly saved = computed(() =>
-    this.speaker.hasValue() ? toFormModel(this.speaker.value()) : emptySpeaker,
+    this.passenger.hasValue() ? toFormModel(this.passenger.value()) : emptyPassenger,
   );
 
   // 4. The copy that the user edits.
@@ -39,17 +39,17 @@ export class SpeakerForm {
   protected readonly message = signal(''); // shown when saving has failed
 
   // 5. The form. One action for both.
-  readonly speakerForm = form(this.model, speakerSchema, {
+  readonly passengerForm = form(this.model, passengerSchema, {
     submission: {
       action: async () => {
         this.message.set('');
-        const speaker = toNewSpeaker(this.speakerForm().value());
-        const id = this.speakerId();
+        const passenger = toNewPassenger(this.passengerForm().value());
+        const id = this.passengerId();
         try {
-          await firstValueFrom(id ? this.api.update(id, speaker) : this.api.create(speaker));
+          await firstValueFrom(id ? this.api.update(id, passenger) : this.api.create(passenger));
         } catch {
           // A message, not a form error: an error would block the next try.
-          this.message.set('We could not save this speaker. Please try again.');
+          this.message.set('We could not save this passenger. Please try again.');
           return;
         }
         await this.router.navigateByUrl('/');
@@ -58,16 +58,16 @@ export class SpeakerForm {
   });
 
   protected discard() {
-    this.speakerForm().reset(this.saved());
+    this.passengerForm().reset(this.saved());
   }
 }
 ```
 
-- Template: `@if (speaker.error())` message, `@else if (speaker.isLoading())` loading, `@else` the form. Otherwise a failed request
+- Template: `@if (passenger.error())` message, `@else if (passenger.isLoading())` loading, `@else` the form. Otherwise a failed request
   shows an empty form, and saving overwrites the data.
 - A check such as "is this name free?" must leave out the own record. Make the schema a function and pass the signal:
-  `speakerSchema(this.speakerId)`, with `params: { name: value(), exclude: id() ?? '' }`.
-- Do not reload the resource while `speakerForm().dirty()`: the `linkedSignal` would replace what the user has typed.
+  `passengerSchema(this.passengerId)`, with `params: { name: value(), exclude: id() ?? '' }`.
+- Do not reload the resource while `passengerForm().dirty()`: the `linkedSignal` would replace what the user has typed.
 
 ## Leave with unsaved changes
 
@@ -77,11 +77,11 @@ export const askBeforeLeaving: CanDeactivateFn<{ hasChanges(): boolean }> = (pag
 
 // in the component
 hasChanges() {
-  return this.speakerForm().dirty();
+  return this.passengerForm().dirty();
 }
 
 // in the action, after saving and BEFORE navigating
-this.speakerForm().reset(this.speakerForm().value());
+this.passengerForm().reset(this.passengerForm().value());
 ```
 
 A form stays `dirty` after it was saved. Without the `reset()` the guard asks people who have just saved. The guard does not see a
@@ -167,22 +167,26 @@ next() {
 ## Submission with server errors
 
 ```ts
-f = form(this.model, conferenceSchema, {
+message = signal('');
+// Somebody saved while a check was running. Off again as soon as the check has finished.
+tooEarly = linkedSignal({ source: () => this.f().pending(), computation: () => false });
+
+f = form(this.model, orderSchema, {
   submission: {
     ignoreValidators: 'none',
     action: async (f) => {
       this.message.set('');
       try {
-        await firstValueFrom(this.http.post('/api/conferences', toConference(f().value())));
+        await firstValueFrom(this.http.post('/api/orders', toNewOrder(f().value())));
         return;
       } catch (e) {
-        const errors = toFieldErrors(f, e); // [{ kind: 'server', message, fieldTree: f.location }]
-        if (!errors.length) this.message.set('We could not save this conference. Please try again.');
+        const errors = toFormErrors(f, e); // [{ kind: 'server', message, fieldTree: f.address }]
+        if (!errors.length) this.message.set('We could not save this order. Please try again.');
         return errors;
       }
     },
     onInvalid: (f) => {
-      if (f().pending()) this.message.set('Please wait until the check has finished.');
+      if (f().pending()) this.tooEarly.set(true);
       else f().errorSummary()[0]?.fieldTree().focusBoundControl();
     },
   },
@@ -191,6 +195,7 @@ f = form(this.model, conferenceSchema, {
 
 ```html
 <form [formRoot]="f">…</form>
+<p role="status">{{ tooEarly() ? 'Please wait until the check has finished.' : message() }}</p>
 ```
 
 Two kinds of failure, two answers:
@@ -199,7 +204,7 @@ Two kinds of failure, two answers:
 - **The server is the problem** (500, offline, 409): set a message and return nothing. A returned error would keep the form invalid, and "try again"
   would do nothing.
 
-An error with `fieldTree: f.location` shows up in `f.location().errors()` and disappears when that value
+An error with `fieldTree: f.address` shows up in `f.address().errors()` and disappears when that value
 changes. An error without `fieldTree` lands on the submitted form. A server error for a hidden field must
 go to the form, otherwise nobody sees it.
 
@@ -222,12 +227,12 @@ replacement for `updateOn: 'blur'`.
 ## Fields that only sometimes apply
 
 ```ts
-hidden(path.location, { when: ({ valueOf }) => valueOf(path.online) });
-required(path.location); // skipped while hidden, no second condition needed
+hidden(path.address, { when: ({ valueOf }) => valueOf(path.pickUp) });
+required(path.address); // skipped while hidden, no second condition needed
 ```
 
 ```html
-@if (!f.location().hidden()) { <input [formField]="f.location" /> }
+@if (!f.address().hidden()) { <input [formField]="f.address" /> }
 ```
 
 `hidden()` does not remove anything from the page or from the value. You do both.
@@ -235,17 +240,17 @@ required(path.location); // skipped while hidden, no second condition needed
 ## Rule between rows of a list
 
 ```ts
-applyEach(path.sessions, sessionSchema);
-validateTree(path.sessions, ({ value, fieldTree }) =>
+applyEach(path.shifts, shiftSchema);
+validateTree(path.shifts, ({ value, fieldTree }) =>
   overlapping(value()).map((index) => ({
     kind: 'overlap',
-    message: 'This session starts before another one has ended.',
+    message: 'This shift starts before another one has ended.',
     fieldTree: fieldTree[index].start,
   })),
 );
 ```
 
-In the template use `@for (row of f.sessions; track row)`. Rows should be objects: for plain strings the
+In the template use `@for (row of f.shifts; track row)`. Rows should be objects: for plain strings the
 field state belongs to the position, not to the row.
 
 ## Custom control
@@ -273,7 +278,7 @@ change an old one: skill `signal-forms-migrate`.
 ## Schema test without a component
 
 ```ts
-const f = TestBed.runInInjectionContext(() => form(signal(emptyConference), conferenceSchema));
-f.end().value.set('2027-01-01');
-expect(f.end().errors()).toEqual([…]);
+const f = TestBed.runInInjectionContext(() => form(signal(emptyOrder), orderSchema));
+f.until().value.set('2027-01-01');
+expect(f.until().errors()).toEqual([…]);
 ```
