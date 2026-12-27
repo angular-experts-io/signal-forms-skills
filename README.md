@@ -4,7 +4,7 @@ Skills for coding agents that write **Angular Signal Forms in business apps**, a
 Signal Forms. Written for Angular 22.
 
 ```sh
-npx skills add nivekcode/signal-forms-skills
+npx skills add angular-experts-io/signal-forms-skills
 ```
 
 This works for Claude Code, Codex, Cursor, GitHub Copilot and others. Only one of them: add `--skill signal-forms-migrate`. Without `npx`: copy the folder of a
@@ -27,6 +27,9 @@ Then ask your agent, for example:
 
 [angular/skills](https://github.com/angular/skills) knows the API of all of Angular. Use it, too. These skills add what we miss there for forms: a structure for
 business forms, the edit pattern, what compiles but fails silently, moving old forms with a safety net, and custom controls.
+
+In two places they say something else, on purpose: an empty number field is `null` here and `0` there, and here the save button is disabled only while saving,
+not while the form is invalid. `signal-forms-build` explains why. Decide it for your team, and tell your agent. (Compared in December 2026.)
 
 ## Read them first
 

@@ -63,6 +63,17 @@ These compile and look right. Check each one that applies.
 - Annotate the result of tree rules: `({ fieldTree }): TreeValidationResult => …`. Without it the compiler
   accepts any key, such as the old `field`.
 
+## Next to the skill of the Angular team
+
+The official skill (`angular-developer`) knows the API. Use both. In two places this one says something else, on purpose:
+
+- **Empty number field.** There: never `null` in the model, use `0`. Here: `number | null`, and `null` for "empty". A number input writes `null` when the
+  user clears it, whatever the type says, and a `0` that nobody typed looks like an answer. For text and lists both say the same: `''` and `[]`.
+- **Save button.** There: disabled while the form is invalid or pending. Here: disabled only while saving. A click shows what is missing, or
+  says that a check is still running. A grey button does not tell anybody why.
+
+If the project has decided one of them already, follow the project.
+
 ## Accessibility
 
 `[formField]` sets `required`, `disabled` and similar attributes, but **not** `aria-invalid` or
