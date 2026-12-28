@@ -80,6 +80,9 @@ hasChanges() {
   return this.passengerForm().dirty();
 }
 
+// in the routes, for every route with this form: without this line the guard never runs
+{ path: 'edit/:passengerId', component: PassengerForm, canDeactivate: [askBeforeLeaving] },
+
 // in the action, after saving and BEFORE navigating
 this.passengerForm().reset(this.passengerForm().value());
 ```

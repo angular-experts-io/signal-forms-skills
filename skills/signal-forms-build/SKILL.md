@@ -21,6 +21,12 @@ definitions in `node_modules/@angular/forms/types/` over memory and over this fi
 
 Follow the project if it already has a form with a clear structure. Otherwise:
 
+**A small form stays in one file**: only a few fields, and the server wants exactly the data of the form. Model, schema, template
+and submission are together in `x-form.ts`.
+
+**Split it when it grows**: the server wants another shape than the form, the rules need their own tests, or a second form needs
+the same rules.
+
 - `x.model.ts`: the server type. `x-api.ts`: the requests.
 - `x-form.model.ts`: the form type, the empty form, `toFormModel()` (load) and `toNewX()` (save).
 - `x-form.schema.ts`: `schema<XFormModel>((path) => …)`. It can be tested without a component.
